@@ -95,6 +95,10 @@ these detectors fail.
 
 ## Architecture
 
+<p align="center"><img src="docs/img/architecture.png" width="900" alt="veilsight architecture"></p>
+
+<details><summary>Same diagram as Mermaid</summary>
+
 ```mermaid
 flowchart LR
     subgraph Sensor
@@ -102,9 +106,9 @@ flowchart LR
     end
     Z -->|conn.log ssl.log dns.log<br>JSON| F
 
-    subgraph veilsight [veilsight, Python]
-        F[Feature builder<br>per channel: src → dst:port/SNI<br>per domain: src → registered domain] --> M
-        M[Detectors<br>HistGradientBoosting<br>+ Isolation Forest] --> R[Risk 0–1<br>learned threshold]
+    subgraph VS [veilsight - Python]
+        F[Feature builder<br>per channel: src to dst port or SNI<br>per domain: src to registered domain] --> M
+        M[Detectors<br>HistGradientBoosting<br>and Isolation Forest] --> R[Risk 0 to 1<br>learned threshold]
         R --> X[Explainer<br>blended SHAP → sentences<br>→ ATT&CK]
         R --> D[Drift monitor<br>PSI / KS / tail rate]
         D -->|retrain, alerted rows excluded| M
@@ -116,6 +120,8 @@ flowchart LR
     ES --> G[Grafana dashboard]
     ES --> K[Kibana]
 ```
+
+</details>
 
 **Features per channel** (one internal host talking to one destination and port, or SNI):
 
