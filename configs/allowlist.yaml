@@ -1,0 +1,7 @@
+# Analyst feedback: entities reviewed and confirmed benign. Matching alerts are
+# suppressed (still scored and logged with suppressed=true, so this is auditable).
+# Prefer narrow entries; an allowlisted domain is a place an attacker can hide.
+destinations: []        # IPs, e.g. 203.0.113.10
+domains: []             # registered domains or SNIs; matches subdomains too
+ja4: []                 # full JA4 strings
+sources: []             # internal hosts, e.g. a vulnerability scanner

@@ -1,0 +1,34 @@
+filebeat.inputs:
+  - type: filestream
+    id: veilsight-alerts
+    paths: ["/out/alerts-*.jsonl"]
+    parsers:
+      - ndjson: { target: "", overwrite_keys: true, add_error_key: true }
+    fields: { stream: alerts }
+    fields_under_root: true
+
+  - type: filestream
+    id: zeek
+    paths: ["/logs/*/conn.log", "/logs/*/ssl.log", "/logs/*/dns.log"]
+    parsers:
+      - ndjson: { target: "zeek", add_error_key: true }
+    fields: { stream: zeek }
+    fields_under_root: true
+
+processors:
+  - timestamp:
+      when.has_fields: ["zeek.ts"]
+      field: zeek.ts
+      layouts: ["UNIX"]
+      ignore_missing: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  indices:
+    - index: "veilsight-alerts"
+      when.equals: { stream: alerts }
+    - index: "zeek-logs"
+      when.equals: { stream: zeek }
+
+setup.ilm.enabled: false
+setup.template.enabled: false

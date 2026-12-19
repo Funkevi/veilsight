@@ -1,0 +1,21 @@
+# Ground truth for running veilsight on the CIC-IDS2017 PCAPs (route 2 in veilsight/cicids.py).
+# Taken from the dataset's published attack schedule. CHECK every IP and time
+# against the UNB CIC-IDS2017 page before you report numbers: NAT in the testbed
+# means the attacker can appear as 205.174.165.73 or as the firewall 172.16.0.1
+# depending on where the capture was taken.
+timezone_offset_hours: -3   # testbed clock is local time (ADT, UTC-3)
+attacks:
+  - label: c2_beacon          # Botnet ARES
+    kind: channel
+    date: 2017-07-07
+    start: "09:30"
+    end: "11:05"
+    src: [192.168.10.5, 192.168.10.8, 192.168.10.9, 192.168.10.14, 192.168.10.15]
+    dst: [205.174.165.73, 172.16.0.1]
+  - label: exfiltration       # Infiltration (Dropbox download / cool disk, then internal scan)
+    kind: channel
+    date: 2017-07-06
+    start: "14:15"
+    end: "15:50"
+    src: [192.168.10.8, 192.168.10.25]
+    dst: [205.174.165.73, 172.16.0.1]

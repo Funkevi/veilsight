@@ -1,0 +1,13 @@
+# WSL2 override: publish Grafana and Elasticsearch on the WSL VM's NAT address so a
+# browser on the Windows host can reach them. That address is only reachable from
+# this PC. Use with:
+#   docker compose -f docker-compose.yml -f docker-compose.wsl.yml up -d
+services:
+  elasticsearch:
+    ports: !override ["9200:9200"]
+  grafana:
+    ports: !override ["3000:3000"]
+    environment:
+      # read-only anonymous viewing for the lab, so screenshots need no login
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer

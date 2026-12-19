@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: veilsight
+    folder: veilsight
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+out/
+build/
+dist/
+# raw captures, Zeek output and models live outside the repo
+*.pcap
+*.pcapng
+veilsight-data/
+lab/artifacts/
+*.pkl

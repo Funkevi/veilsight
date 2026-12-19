@@ -1,0 +1,73 @@
+# Lab stack: Zeek -> veilsight -> Filebeat -> Elasticsearch -> Grafana (and Kibana).
+# Security is OFF in Elasticsearch so it starts with no setup. Run it only on an
+# isolated lab network or bound to localhost, as below.
+#
+#   docker compose -f deploy/docker-compose.yml up -d
+#   Grafana: http://localhost:3000 (admin / admin)   Kibana: http://localhost:5601
+
+name: veilsight
+
+services:
+  zeek:
+    build: ../zeek
+    volumes:
+      - ../pcaps:/pcaps:ro
+      - zeek-logs:/logs
+    environment:
+      ZEEK_INTERFACE: ${ZEEK_INTERFACE:-}   # set to sniff live (needs network_mode: host + NET_RAW)
+
+  veilsight:
+    build: ..
+    depends_on: [zeek]
+    volumes:
+      - zeek-logs:/logs:ro
+      - ../models:/models:ro
+      - alerts:/out
+    environment:
+      INTERVAL: "120"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: [es-data:/usr/share/elasticsearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      retries: 30
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.15.3
+    user: root
+    command: ["--strict.perms=false"]
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - zeek-logs:/logs:ro
+      - alerts:/out:ro
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    ports: ["127.0.0.1:5601:5601"]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  zeek-logs:
+  alerts:
+  es-data:
