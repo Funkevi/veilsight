@@ -109,7 +109,7 @@ flowchart LR
     subgraph VS [veilsight - Python]
         F[Feature builder<br>per channel: src to dst port or SNI<br>per domain: src to registered domain] --> M
         M[Detectors<br>HistGradientBoosting<br>and Isolation Forest] --> R[Risk 0 to 1<br>learned threshold]
-        R --> X[Explainer<br>blended SHAP → sentences<br>→ ATT&CK]
+        R --> X["Explainer<br>blended SHAP to sentences<br>and MITRE ATT&amp;CK"]
         R --> D[Drift monitor<br>PSI / KS / tail rate]
         D -->|retrain, alerted rows excluded| M
     end
