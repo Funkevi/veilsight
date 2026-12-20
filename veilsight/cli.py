@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import pipeline
+from .resources import ALLOWLIST
 
 
 def _print(obj) -> None:
@@ -101,6 +102,15 @@ def main(argv=None):
         sp.add_argument("--logs", nargs="+" if many else None, required=True, help="Zeek log directory")
         sp.add_argument("--window", type=int, default=3600, help="aggregation window in seconds")
 
+    s = sub.add_parser("demo", help="run the end-to-end demo on the bundled real samples")
+    s.add_argument("--out", help="output folder (default: out/demo)")
+    s.add_argument("--open", action="store_true", help="open the HTML report when done")
+    s.set_defaults(fn=lambda a: __import__("veilsight.demo", fromlist=["main"]).main(
+        (["--out", a.out] if a.out else []) + (["--open"] if a.open else [])))
+
+    s = sub.add_parser("gui", help="open the desktop app")
+    s.set_defaults(fn=lambda a: __import__("veilsight.gui", fromlist=["main"]).main())
+
     s = sub.add_parser("extract", help="write feature tables for one log directory")
     logs_arg(s, many=False)
     s.add_argument("--labels")
@@ -121,7 +131,7 @@ def main(argv=None):
     s.add_argument("--scores", help="also write every scored entity to this directory")
     s.add_argument("--evaluate", action="store_true", help="print precision/recall (needs labels.csv)")
     s.add_argument("--drift", action="store_true", help="print a drift report")
-    s.add_argument("--allowlist", default="configs/allowlist.yaml", help="known-good entities to suppress")
+    s.add_argument("--allowlist", default=str(ALLOWLIST), help="known-good entities to suppress")
     s.add_argument("--report", help="write a self-contained HTML report to this path")
     s.set_defaults(fn=cmd_detect)
 

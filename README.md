@@ -191,6 +191,29 @@ $ python scripts/demo.py
 Done in 49s. Alerts: out\demo\alerts.jsonl
 ```
 
+### Desktop app (Windows)
+
+`veilsight.exe` packages the whole pipeline, the real sample logs and SHAP into one app. You don't need Python.
+
+| Button | What it does |
+|---|---|
+| **Run demo** | The same real-data demo as above. Opens the report when done and keeps the trained models |
+| **Train on folder...** | Trains on Zeek logs from your own network (a normal period). A `labels.csv` adds supervised training |
+| **Analyse folder...** | Scores a Zeek log folder (or a folder of them) with the latest models and opens an HTML report |
+| **Open report / folder** | Opens the latest report, or the `veilsight-output` folder next to the exe (alerts, models, reports) |
+
+Build it yourself with:
+
+```bash
+pip install -e ".[dev]" pyinstaller
+pyinstaller packaging/veilsight.spec --distpath dist --workpath build
+dist/veilsight/veilsight.exe                       # the app
+dist/veilsight/veilsight.exe --selftest out/st     # headless check: runs the full demo, log in out/st/selftest.log
+```
+
+The app reads Zeek logs. To turn a pcap into logs, use `scripts/pcap_to_zeek.sh`, which runs Zeek with JA4 in Docker.
+`veilsight gui` opens the same app from a Python install.
+
 Run the tests (all on real logs):
 
 ```bash
@@ -323,6 +346,8 @@ veilsight/          Python package
   alerts.py         ECS alert documents
   report.py         self-contained HTML report
   pipeline.py, cli.py
+  demo.py           the end-to-end demo (scripts/demo.py, `veilsight demo`, the app)
+  gui.py            desktop app (Tkinter); packaging/ builds veilsight.exe
 zeek/               Zeek policy (flow-shape.zeek, local.zeek) and Docker image with JA4
 deploy/             docker-compose: Zeek, detector loop, Elasticsearch, Filebeat, Kibana, Grafana
 samples/ctu/        real Zeek log slices used by the demo and tests

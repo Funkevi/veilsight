@@ -1,9 +1,9 @@
 """The real sample logs shipped in samples/ctu, split like experiment A of the evaluation."""
 from __future__ import annotations
 
-from pathlib import Path
+from .resources import base
 
-ROOT = Path(__file__).resolve().parents[1] / "samples" / "ctu"
+ROOT = base() / "samples" / "ctu"
 TRAIN = ["CTU-Normal-20", "CTU-Normal-23", "CTU-Normal-26",
          "CTU-Malware-Capture-Botnet-261-1",   # TrickBot
          "CTU-Malware-Capture-Botnet-264-1",   # Emotet
