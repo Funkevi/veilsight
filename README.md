@@ -195,6 +195,8 @@ Done in 49s. Alerts: out\demo\alerts.jsonl
 
 `veilsight.exe` packages the whole pipeline, the real sample logs and SHAP into one app. You don't need Python.
 
+**Download:** [veilsight-windows-x64.zip](https://github.com/Funkevi/veilsight/releases/latest) (95 MB). Extract it and run `veilsight\veilsight.exe`.
+
 | Button | What it does |
 |---|---|
 | **Run demo** | The same real-data demo as above. Opens the report when done and keeps the trained models |
